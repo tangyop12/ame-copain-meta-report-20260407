@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ame Copain Meta Report</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f2f6fb;
+      --surface-muted: #edf2f7;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: rgba(100,116,139,0.18);
+      --blue: #3b82f6;
+      --blue-deep: #1d4ed8;
+      --red: #dc2626;
+      --amber: #d97706;
+      --green: #059669;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "Pretendard Variable", "Apple SD Gothic Neo", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #f8fbff 0%, #f8fafc 100%);
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "tnum" 1, "ss01" 1;
+    }
+    .app { max-width: 1440px; margin: 0 auto; padding: 24px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom: 18px; }
+    .brand { display:flex; align-items:center; gap:12px; font-size:14px; color: var(--muted); }
+    .brand-dot { width:12px; height:12px; border-radius:50%; background: linear-gradient(135deg, var(--blue), #60a5fa); box-shadow: 0 0 0 6px rgba(59,130,246,0.12); }
+    .top-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .pill { padding:10px 14px; border-radius:999px; background: var(--surface); border:1px solid var(--line); color: var(--muted); font-size:13px; }
+    .shell { display:grid; grid-template-columns: 240px minmax(0,1fr); gap:20px; }
+    .sidebar { background: linear-gradient(180deg, #f5f8fd 0%, #f1f5f9 100%); border:1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); height: fit-content; position: sticky; top: 20px; }
+    .sidebar h2 { font: 700 18px/1.2 Manrope, Inter, sans-serif; margin: 0 0 16px; }
+    .nav-group { display:grid; gap:8px; margin-bottom: 16px; }
+    .nav-item { padding: 12px 14px; border-radius: 14px; color: var(--muted); font-size: 13px; background: transparent; border:1px solid transparent; }
+    .nav-item.active { background: #fff; color: var(--ink); border-color: rgba(59,130,246,0.22); box-shadow: inset 0 0 0 1px rgba(59,130,246,0.08); }
+    .content { min-width: 0; }
+    .hero { background: var(--surface); border:1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 28px; margin-bottom: 18px; }
+    .hero-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom: 18px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: #64748b; margin-bottom: 10px; }
+    h1 { font: 700 clamp(34px, 4vw, 56px)/0.95 Manrope, Inter, sans-serif; margin: 0 0 12px; letter-spacing: -0.04em; }
+    .hero-copy { margin: 0; max-width: 760px; color: var(--muted); line-height: 1.7; font-size: 15px; }
+    .hero-badge { display:grid; gap:10px; min-width: 280px; }
+    .compare-chip { background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%); border:1px solid rgba(59,130,246,0.18); border-radius: 18px; padding: 14px 16px; }
+    .compare-chip strong { display:block; font: 700 13px/1.2 Inter, sans-serif; color: var(--ink); }
+    .compare-chip span { display:block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .kpi-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi-card { background: linear-gradient(180deg, #fff 0%, #fbfdff 100%); border:1px solid var(--line); border-radius: 18px; padding: 18px; }
+    .kpi-card.bad { border-color: rgba(220,38,38,0.14); }
+    .kpi-card.good { border-color: rgba(5,150,105,0.18); }
+    .kpi-label { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+    .kpi-values { display:flex; align-items:flex-end; gap:10px; font: 700 15px/1.1 Inter, sans-serif; color:#64748b; }
+    .kpi-values strong { font: 700 28px/1 Manrope, Inter, sans-serif; color: var(--ink); letter-spacing: -.04em; }
+    .kpi-values i { width: 14px; height: 14px; border-right: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1; transform: rotate(-45deg) translateY(-4px); display:inline-block; }
+    .kpi-delta { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .section { margin-bottom: 18px; }
+    .section-head { display:flex; justify-content:space-between; align-items:flex-end; gap:14px; margin-bottom: 12px; }
+    .section-head h2 { font: 700 22px/1.1 Manrope, Inter, sans-serif; margin:0; letter-spacing:-.03em; }
+    .section-head p { margin:6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 760px; }
+    .two-col { display:grid; grid-template-columns: 1.15fr .85fr; gap:14px; }
+    .panel { background: var(--surface); border:1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 20px; }
+    .funnel-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+    .funnel-card { background: var(--surface-soft); border:1px solid rgba(148,163,184,0.18); border-radius: 18px; padding:16px; }
+    .funnel-card h3 { margin:0 0 12px; font:700 16px/1.2 Manrope, Inter, sans-serif; }
+    .funnel-row { margin-bottom: 12px; }
+    .funnel-row:last-child { margin-bottom: 0; }
+    .funnel-head { display:flex; justify-content:space-between; gap:10px; font-size:13px; margin-bottom: 6px; }
+    .track { height: 12px; border-radius:999px; background: #e2e8f0; overflow:hidden; }
+    .fill { display:block; height:100%; border-radius:999px; }
+    .fill-prev { background: linear-gradient(90deg, #93c5fd, #3b82f6); }
+    .fill-cur { background: linear-gradient(90deg, #60a5fa, #1d4ed8); }
+    .funnel-note { margin-top:6px; font-size:12px; color: var(--muted); }
+    .signal-grid { display:grid; gap:12px; }
+    .signal-card { background: linear-gradient(180deg, #fff 0%, #fbfcfe 100%); border:1px solid var(--line); border-radius:18px; padding:18px; }
+    .signal-eyebrow { color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.1em; margin-bottom:10px; }
+    .signal-card h3 { margin:0 0 8px; font:700 18px/1.25 Manrope, Inter, sans-serif; }
+    .signal-card p { margin:0; color: var(--muted); line-height:1.65; font-size:14px; }
+    .signal-metrics { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .signal-metrics span { background:#f8fafc; border:1px solid var(--line); padding:8px 10px; border-radius: 999px; font-size:12px; color: var(--ink); }
+    .creative-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; }
+    .creative-card { background: var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; }
+    .creative-card.bad { border-color: rgba(220,38,38,0.16); }
+    .creative-card.warn { border-color: rgba(217,119,6,0.22); }
+    .creative-card.good { border-color: rgba(5,150,105,0.22); }
+    .creative-badge { display:inline-flex; padding:7px 10px; border-radius:999px; background:#eff6ff; color: var(--blue-deep); font-size:12px; margin-bottom:10px; }
+    .creative-card h3 { margin:0 0 8px; font:700 18px/1.25 Manrope, Inter, sans-serif; }
+    .creative-card p { margin:0; color: var(--muted); line-height:1.65; font-size:14px; }
+    .creative-card dl { margin:14px 0 0; display:grid; gap:10px; }
+    .creative-card dt { color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:3px; }
+    .creative-card dd { margin:0; color: var(--ink); font-size:13px; line-height:1.5; }
+    .table-shell { overflow:auto; }
+    table { width:100%; border-collapse: collapse; font-size:14px; min-width: 720px; }
+    thead th { text-align:left; color:#64748b; font-size:11px; text-transform:uppercase; letter-spacing:.1em; padding: 0 0 12px; }
+    thead th:not(:first-child), tbody td:not(:first-child) { text-align:right; }
+    tbody td { padding: 14px 0; border-top:1px solid #edf2f7; }
+    .delta { font-weight:600; }
+    .delta.bad { color: var(--red); }
+    .delta.good { color: var(--green); }
+    .delta.neutral { color: var(--muted); }
+    .product-note { color: var(--muted); font-size:14px; line-height:1.7; margin: 0 0 16px; }
+    .product-list { display:grid; gap:10px; }
+    .product-row { display:grid; grid-template-columns: 1fr auto auto; gap:12px; background: var(--surface-soft); border:1px solid rgba(148,163,184,0.18); border-radius:16px; padding: 14px 16px; align-items:center; }
+    .product-name { font-weight: 700; color: var(--ink); }
+    .product-meta { margin-top:4px; font-size:12px; color: var(--muted); }
+    .footnote { margin-top: 16px; font-size:13px; color: var(--muted); line-height:1.7; }
+    @media (max-width: 1100px) {
+      .shell, .two-col, .creative-grid, .kpi-grid, .funnel-grid { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+    @media (max-width: 760px) {
+      .app { padding: 14px; }
+      .hero-head, .topbar { flex-direction: column; align-items: stretch; }
+      .product-row { grid-template-columns: 1fr; }
+      .panel, .hero { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><span class="brand-dot"></span><strong>Ame Copain Analytics</strong><span>Amplitude-inspired redesign via Stitch</span></div>
+      <div class="top-actions">
+        <span class="pill">Account: act_1976936666565352</span>
+        <span class="pill">Compare: 2026-03-25 ~ 2026-03-31 vs 2026-04-01 ~ 2026-04-07</span>
+      </div>
+    </div>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <h2>Report Index</h2>
+        <div class="nav-group">
+          <div class="nav-item active">Overview</div>
+          <div class="nav-item">Funnel Comparison</div>
+          <div class="nav-item">Issue Signals</div>
+          <div class="nav-item">Creative Diagnostics</div>
+          <div class="nav-item">Product Diagnostics</div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-item active">Design System: Slate & Cobalt</div>
+          <div class="nav-item">Accent: Electric Blue</div>
+          <div class="nav-item">Typography: Manrope + Inter</div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero">
+          <div class="hero-head">
+            <div>
+              <div class="eyebrow">Meta Ads Performance Report</div>
+              <h1>Ame Copain weekly funnel drop analysis</h1>
+              <p class="hero-copy">이번 주는 유입 확보 자체는 성공했지만, 랜딩 이후 장바구니 형성과 체크아웃 진입이 약해졌습니다. Stitch 시안의 구조를 반영해, 문제 구간과 원인 크리에이티브를 한눈에 읽히는 분석 화면으로 정리했습니다.</p>
+            </div>
+            <div class="hero-badge">
+              <div class="compare-chip"><strong>Current period</strong><span>2026-04-01 ~ 2026-04-07</span></div>
+              <div class="compare-chip"><strong>Baseline</strong><span>2026-03-25 ~ 2026-03-31</span></div>
+            </div>
+          </div>
+          <div class="kpi-grid"><article class='kpi-card bad'><div class='kpi-label'>ROAS</div><div class='kpi-values'><span>1.68</span><i></i><strong>0.52</strong></div><div class='kpi-delta'>-69.3%</div></article><article class='kpi-card bad'><div class='kpi-label'>ATC Rate</div><div class='kpi-values'><span>7.95%</span><i></i><strong>4.41%</strong></div><div class='kpi-delta'>-44.6%</div></article><article class='kpi-card bad'><div class='kpi-label'>Checkout Starts</div><div class='kpi-values'><span>10</span><i></i><strong>5</strong></div><div class='kpi-delta'>-50.0%</div></article><article class='kpi-card neutral'><div class='kpi-label'>Spend</div><div class='kpi-values'><span>546,057원</span><i></i><strong>919,549원</strong></div><div class='kpi-delta'>+68.4%</div></article></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Funnel Comparison</h2>
+              <p>링크 클릭을 기준점으로 두고, 각 단계가 얼마나 유지되는지 두 기간을 나란히 비교했습니다.</p>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="panel">
+              <div class="funnel-grid">
+                <div class="funnel-card"><h3>2026-03-25 ~ 2026-03-31</h3><div class='funnel-row'><div class='funnel-head'><span>Link Click</span><strong>711</strong></div><div class='track'><span class='fill fill-prev' style='width:100.00%'></span></div><div class='funnel-note'>100.0% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Landing Page View</span><strong>679</strong></div><div class='track'><span class='fill fill-prev' style='width:95.50%'></span></div><div class='funnel-note'>95.5% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>View Content</span><strong>698</strong></div><div class='track'><span class='fill fill-prev' style='width:98.17%'></span></div><div class='funnel-note'>98.2% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Add To Cart</span><strong>54</strong></div><div class='track'><span class='fill fill-prev' style='width:7.59%'></span></div><div class='funnel-note'>7.6% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Initiate Checkout</span><strong>10</strong></div><div class='track'><span class='fill fill-prev' style='width:1.41%'></span></div><div class='funnel-note'>1.4% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Purchase</span><strong>5</strong></div><div class='track'><span class='fill fill-prev' style='width:0.70%'></span></div><div class='funnel-note'>0.7% of click volume</div></div></div>
+                <div class="funnel-card"><h3>2026-04-01 ~ 2026-04-07</h3><div class='funnel-row'><div class='funnel-head'><span>Link Click</span><strong>1,375</strong></div><div class='track'><span class='fill fill-cur' style='width:100.00%'></span></div><div class='funnel-note'>100.0% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Landing Page View</span><strong>1,316</strong></div><div class='track'><span class='fill fill-cur' style='width:95.71%'></span></div><div class='funnel-note'>95.7% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>View Content</span><strong>970</strong></div><div class='track'><span class='fill fill-cur' style='width:70.55%'></span></div><div class='funnel-note'>70.5% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Add To Cart</span><strong>58</strong></div><div class='track'><span class='fill fill-cur' style='width:4.22%'></span></div><div class='funnel-note'>4.2% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Initiate Checkout</span><strong>5</strong></div><div class='track'><span class='fill fill-cur' style='width:0.36%'></span></div><div class='funnel-note'>0.4% of click volume</div></div><div class='funnel-row'><div class='funnel-head'><span>Purchase</span><strong>4</strong></div><div class='track'><span class='fill fill-cur' style='width:0.29%'></span></div><div class='funnel-note'>0.3% of click volume</div></div></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="section-head"><div><h2 style="font-size:18px;">Issue Signals</h2><p>가장 큰 이탈 지점을 실행 관점으로 요약했습니다.</p></div></div>
+              <div class="signal-grid"><article class='signal-card'><div class='signal-eyebrow'>Largest Drop</div><h3>Landing Page View -> Add To Cart</h3><p>장바구니율이 7.95%에서 4.41%로 하락했습니다. 유입이 늘었지만 구매 의도 형성이 약해졌습니다.</p><div class='signal-metrics'><span>7.95%</span><span>4.41%</span><span>-44.6%</span></div></article><article class='signal-card'><div class='signal-eyebrow'>Second Drop</div><h3>Add To Cart -> Initiate Checkout</h3><p>장바구니는 58건으로 유지됐지만 체크아웃 시작은 5건으로 줄어 결제 진입에서 큰 이탈이 발생했습니다.</p><div class='signal-metrics'><span>10건</span><span>5건</span><span>-50.0%</span></div></article><article class='signal-card'><div class='signal-eyebrow'>Budget Misallocation</div><h3>Broad budget concentrated on weak conversion</h3><p>Ad 12 | Broad에 가장 큰 예산이 실렸고, ROAS는 3.06에서 0.13으로 급락했습니다.</p><div class='signal-metrics'><span>ROAS 3.06</span><span>ROAS 0.13</span><span>-95.7%</span></div></article></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Creative Diagnostics</h2>
+              <p>예산 비중이 큰 광고 중 실제로 성과를 깎은 소재와, 상대적으로 버틴 소재를 분리했습니다.</p>
+            </div>
+          </div>
+          <div class="creative-grid"><article class='creative-card bad'><div class='creative-badge'>문제 광고</div><h3>Amecopain_adv_live_whole - Ad 12 | Broad</h3><p>예산이 가장 많이 들어갔지만 랜딩 이후 전환이 무너졌습니다.</p><dl><div><dt>Prev</dt><dd>212,006원 / Purchase 3 / ROAS 3.06</dd></div><div><dt>Current</dt><dd>504,236원 / Purchase 1 / ROAS 0.13</dd></div><div><dt>Current quality</dt><dd>ATC 4.97% / LPV→Purchase 0.11%</dd></div></dl></article><article class='creative-card warn'><div class='creative-badge'>주의 광고</div><h3>Video Ad 1 | Higgsfield run</h3><p>상단 퍼널은 여는데 장바구니 이후 동력이 약합니다.</p><dl><div><dt>Prev</dt><dd>99,705원 / Purchase 0 / ROAS 0.00</dd></div><div><dt>Current</dt><dd>140,781원 / Purchase 0 / ROAS 0.00</dd></div><div><dt>Current quality</dt><dd>ATC 2.38% / LPV→Purchase 0.00%</dd></div></dl></article><article class='creative-card good'><div class='creative-badge'>상대적 승자</div><h3>Amecopain_adv_live_whole - Ad 10 | ai</h3><p>이번 주 구매 3건을 만든 핵심 크리에이티브입니다.</p><dl><div><dt>Prev</dt><dd>129,989원 / Purchase 0 / ROAS 0.00</dd></div><div><dt>Current</dt><dd>84,234원 / Purchase 3 / ROAS 4.84</dd></div><div><dt>Current quality</dt><dd>ATC 12.12% / LPV→Purchase 4.55%</dd></div></dl></article></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Metric Matrix</h2>
+              <p>핵심 KPI부터 퍼널, 가치 지표까지 모두 비교 가능한 표입니다.</p>
+            </div>
+          </div>
+          <div class="panel table-shell">
+            <table>
+              <thead>
+                <tr><th>Metric</th><th>2026-03-25 ~ 2026-03-31</th><th>2026-04-01 ~ 2026-04-07</th><th>Delta</th></tr>
+              </thead>
+              <tbody><tr><td>Spend</td><td>546,057원</td><td>919,549원</td><td class='delta good'>+373,492원 (+68.4%)</td></tr><tr><td>Impressions</td><td>25,358</td><td>46,552</td><td class='delta good'>+21,194 (+83.6%)</td></tr><tr><td>Reach</td><td>14,645</td><td>32,227</td><td class='delta good'>+17,582 (+120.1%)</td></tr><tr><td>Clicks</td><td>971</td><td>1,959</td><td class='delta good'>+988 (+101.8%)</td></tr><tr><td>CTR</td><td>3.83%</td><td>4.21%</td><td class='delta good'>+0.38%p (+9.9%)</td></tr><tr><td>CPC</td><td>562원</td><td>469원</td><td class='delta good'>-93원 (-16.5%)</td></tr><tr><td>CPM</td><td>21,534원</td><td>19,753원</td><td class='delta good'>-1,781원 (-8.3%)</td></tr><tr><td>Link Click</td><td>711</td><td>1,375</td><td class='delta good'>+664 (+93.4%)</td></tr><tr><td>Landing Page View</td><td>679</td><td>1,316</td><td class='delta good'>+637 (+93.8%)</td></tr><tr><td>View Content</td><td>698</td><td>970</td><td class='delta good'>+272 (+39.0%)</td></tr><tr><td>Add To Cart</td><td>54</td><td>58</td><td class='delta good'>+4 (+7.4%)</td></tr><tr><td>Initiate Checkout</td><td>10</td><td>5</td><td class='delta bad'>-5 (-50.0%)</td></tr><tr><td>Add Payment Info</td><td>2</td><td>2</td><td class='delta neutral'>0 (0.0%)</td></tr><tr><td>Purchase</td><td>5</td><td>4</td><td class='delta bad'>-1 (-20.0%)</td></tr><tr><td>View Content Value</td><td>29,501,987원</td><td>40,837,036원</td><td class='delta good'>+11,335,049원 (+38.4%)</td></tr><tr><td>Add To Cart Value</td><td>4,152,000원</td><td>3,884,000원</td><td class='delta bad'>-268,000원 (-6.5%)</td></tr><tr><td>Checkout Value</td><td>1,146,000원</td><td>489,000원</td><td class='delta bad'>-657,000원 (-57.3%)</td></tr><tr><td>Purchase Value</td><td>919,100원</td><td>475,000원</td><td class='delta bad'>-444,100원 (-48.3%)</td></tr><tr><td>ROAS</td><td>1.68</td><td>0.52</td><td class='delta bad'>-1.17 (-69.3%)</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Product Diagnostics</h2>
+              <p>Meta의 `product_id` breakdown으로 SKU 단위 이탈을 확인하려 했지만, 이번 계정 데이터에서는 주력 Broad 예산 구간의 상품 식별이 충분히 잡히지 않았습니다.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <p class="product-note">이번 주는 product breakdown이 4행, 전주는 1행만 관측됐고 모두 극소액 노출이었습니다. 그래서 “정확히 어떤 제품이 이탈을 만들었는지”는 Meta 데이터만으로는 확정하기 어렵습니다. Shopify/GA4 상품 퍼널이나 Catalog/Commerce Manager SKU 성과가 추가되면 이 섹션을 바로 확장할 수 있습니다.</p>
+            <div class="product-list"><div class='product-row'><div><div class='product-name'>904X, 엘란 원피스 유니폼 WAD-01</div><div class='product-meta'>Video Ad 1 | Core</div></div><div>1 imp</div><div>262원</div></div><div class='product-row'><div><div class='product-name'>56Chai Latte, 이즈 웨어 유니폼 탑 WAT-06</div><div class='product-meta'>Video Ad 1 | Core</div></div><div>1 imp</div><div>78원</div></div><div class='product-row'><div><div class='product-name'>82XL, 지퍼 라운드넷 유니폼 상의 WAT-05</div><div class='product-meta'>Video Ad 2 | Core</div></div><div>1 imp</div><div>14원</div></div><div class='product-row'><div><div class='product-name'>71Wine, 이즈 V-넥 유니폼 탑 MAT-07</div><div class='product-meta'>Video Ad 1 | Core</div></div><div>1 imp</div><div>5원</div></div><div class='product-row'><div><div class='product-name'>57M, 루나 노치 유니폼 탑 WAT-09</div><div class='product-meta'>Prev observed SKU</div></div><div>1 imp</div><div>15원</div></div></div>
+            <p class="footnote">Bottom line: 현재 데이터 기준 문제의 중심은 특정 SKU보다도, Broad 구간에서 예산이 크게 실린 일부 광고가 랜딩 이후 전환을 충분히 만들지 못했다는 점입니다.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
